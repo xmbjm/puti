@@ -40,6 +40,7 @@ import com.fongmi.android.tv.utils.NsdDeviceDiscovery;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PreviousProcessCrashRecovery;
 import com.fongmi.android.tv.utils.PreviousProcessExitLogger;
+import com.fongmi.android.tv.utils.ReaderTtsProbeLog;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.WebViewDataDirectoryGuard;
 import com.fongmi.hook.Hook;
@@ -47,6 +48,9 @@ import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.Init;
 import com.google.gson.Gson;
+import io.legado.app.LegadoReaderRuntime;
+import io.legado.app.help.ReaderProbeBridge;
+import io.legado.app.utils.ReadAloudNotificationChannels;
 
 import java.io.File;
 
@@ -211,6 +215,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
         super.onCreate();
         if (com.fongmi.android.tv.playback.origin.OriginSessionBootstrap.isWorker()) return;
         if (lightweightProcess) return;
+        ReadAloudNotificationChannels.ensureCreated(this);
+        registerReaderProbeBridge();
+        LegadoReaderRuntime.initialize(this);
         PlaybackMemoryMonitor.process().initialize(this);
         PlaybackSystemConditionMonitor.process().initialize(this);
         Setting.applyLanguage();
@@ -267,6 +274,31 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 这时预热只是白白在后台跑一遍编译。
         if (!PlayerSetting.isDisplayMediaBadges()) return;
         Task.execute(MediaBadgeCatalog::patterns);
+    }
+
+    private void registerReaderProbeBridge() {
+        ReaderProbeBridge.setListener(new ReaderProbeBridge.Listener() {
+            @Override
+            public String beginSession(@Nullable Context context, @NonNull String detail) {
+                return ReaderTtsProbeLog.beginSession(context, detail);
+            }
+
+            @Override
+            public boolean record(@Nullable Context context, @Nullable String sessionId,
+                                  @NonNull String event, @NonNull String detail) {
+                return ReaderTtsProbeLog.record(context, sessionId, event, detail);
+            }
+
+            @Override
+            public String activeSessionId() {
+                return ReaderTtsProbeLog.activeSessionId();
+            }
+
+            @Override
+            public void activateSession(@Nullable String sessionId) {
+                ReaderTtsProbeLog.activateSession(sessionId);
+            }
+        });
     }
 
     private void registerContentHandlers() {

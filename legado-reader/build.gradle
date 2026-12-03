@@ -120,6 +120,12 @@ dependencies {
 
     implementation legadoLibs.okhttp
     implementation legadoLibs.brotli.dec
+    // NOTE (L-CONFIG, 2026-12-03): cronetlib/ (7 vendored Cronet jars, 4.99 MB) cannot be
+    // pushed via snapshot (binary). No published Maven artifact exists at the vendored
+    // version 152.0.7977.54 (checked Maven Central and Google Maven on 2026-12-03;
+    // Google Maven latest cronet-embedded is 500.1.0, compatibility unvalidated).
+    // Keep the fileTree reference so the module compiles once cronetlib/ is supplied;
+    // do NOT replace it with a guessed Maven coordinate.
     implementation fileTree(dir: 'cronetlib', include: ['*.jar', '*.aar'])
     implementation legadoLibs.protobuf.javalite
 

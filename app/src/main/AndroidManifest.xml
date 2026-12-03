@@ -68,13 +68,15 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.provider"
+            android:authorities="${applicationId}.provider;${applicationId}.fileProvider"
             android:exported="false"
-            android:grantUriPermissions="true">
+            android:grantUriPermissions="true"
+            tools:replace="android:authorities">
 
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
+                android:resource="@xml/merged_file_paths"
+                tools:replace="android:resource" />
 
         </provider>
 
@@ -166,6 +168,11 @@
                 <action android:name="${applicationId}.audio" />
             </intent-filter>
         </receiver>
+
+        <!-- Keep Legado's reader receiver; TrackPlayer's legacy receiver duplicates MEDIA_BUTTON. -->
+        <receiver
+            android:name="androidx.media.session.MediaButtonReceiver"
+            tools:node="remove" />
 
         <service
             android:name=".service.PlaybackService"

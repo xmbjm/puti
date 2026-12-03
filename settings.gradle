@@ -23,6 +23,11 @@ dependencyResolutionManagement {
         flatDir { dirs "$rootDir/app/libs" }
         maven { url = "https://jitpack.io" }
     }
+    versionCatalogs {
+        legadoLibs {
+            from(files("gradle/legado.versions.toml"))
+        }
+    }
 }
 
 include ':app'
@@ -30,4 +35,7 @@ include ':catvod'
 include ':chaquo'
 include ':nodejs'
 include ':quickjs'
+include ':legado-reader'
+include ':legado-reader:modules:book'
+include ':legado-reader:modules:rhino'
 rootProject.name = "TV"

@@ -1,5 +1,6 @@
 [versions]
 agp = "9.2.1"
+kotlin = "2.4.20"
 python = "17.0.0"
 minSdk = "24"
 targetSdk = "28"
@@ -159,6 +160,8 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCo
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 chaquo-python = { id = "com.chaquo.python", version.ref = "python" }
 
 [bundles]
