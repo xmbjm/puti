@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="string" name="legado_all_bookmark">@string/all_bookmark</item>
+    <item type="string" name="legado_all_chapter_num">@string/all_chapter_num</item>
+    <item type="string" name="legado_all_read_time">@string/all_read_time</item>
+    <item type="string" name="legado_all_source">@string/all_source</item>
+    <item type="string" name="legado_allow_drop_down_refresh">@string/allow_drop_down_refresh</item>
+    <item type="string" name="legado_allow_update">@string/allow_update</item>
+    <item type="string" name="legado_pause_read_aloud_while_phone_calls_summary">@string/pause_read_aloud_while_phone_calls_summary</item>
+    <item type="string" name="legado_pause_read_aloud_while_phone_calls_title">@string/pause_read_aloud_while_phone_calls_title</item>
+
+    <item type="color" name="legado_transparent10">@color/transparent10</item>
+    <item type="color" name="legado_transparent30">@color/transparent30</item>
+    <item type="color" name="legado_transparent50">@color/transparent50</item>
+
+    <item type="drawable" name="legado_ic_folder_open">@drawable/ic_folder_open</item>
+    <item type="drawable" name="legado_ic_folder_outline">@drawable/ic_folder_outline</item>
+    <item type="drawable" name="legado_ic_search_hint">@drawable/ic_search_hint</item>
+</resources>
