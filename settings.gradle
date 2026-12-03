@@ -1,7 +1,12 @@
 pluginManagement {
+    // RN 0.73 Gradle plugin lives in the vendored Q-music project's node_modules;
+    // run `npm install` in third_party/qmusic before settings evaluation.
+    includeBuild("$rootDir/third_party/qmusic/node_modules/@react-native/gradle-plugin")
     repositories {
         gradlePluginPortal()
-        mavenCentral()
+        mavenCentral {
+            content { excludeModule("org.webkit", "android-jsc") }
+        }
         google()
         maven { url = "https://maven.aliyun.com/repository/gradle-plugin" }
         maven { url = "https://maven.aliyun.com/repository/public" }
@@ -13,8 +18,12 @@ plugins {
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // The embedded RN plugin configures project repositories; centralize them here instead.
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
+        maven { url = uri("$rootDir/third_party/qmusic/node_modules/react-native/android") }
+        maven { url = uri("$rootDir/third_party/qmusic/node_modules/jsc-android/dist") }
+        maven { url = uri("https://oss.sonatype.org/content/repositories/snapshots/") }
         maven { url = uri("$rootDir/third_party/maven") }
         mavenCentral()
         google()
@@ -25,9 +34,14 @@ dependencyResolutionManagement {
     }
 }
 
+// RN autolinking must resolve package.json from the vendored Q-music project, not this Gradle root.
+apply from: file("$rootDir/third_party/qmusic/node_modules/@react-native-community/cli-platform-android/native_modules.gradle")
+applyNativeModulesSettingsGradle(settings)
+
 include ':app'
 include ':catvod'
 include ':chaquo'
 include ':nodejs'
 include ':quickjs'
+include ':qmusic-native'
 rootProject.name = "TV"

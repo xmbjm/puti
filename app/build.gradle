@@ -1,5 +1,20 @@
 plugins {
     alias libs.plugins.android.application
+    id 'com.facebook.react'
+}
+
+def qmusicRoot = rootProject.file('third_party/qmusic')
+react {
+    // This is the only RN app/bundle in the host APK; its package.json and Metro config live here.
+    root = qmusicRoot
+    reactNativeDir = new File(qmusicRoot, 'node_modules/react-native')
+    codegenDir = new File(qmusicRoot, 'node_modules/@react-native/codegen')
+    cliFile = new File(qmusicRoot, 'node_modules/react-native/cli.js')
+    entryFile = new File(qmusicRoot, 'index.js')
+    bundleConfig = new File(qmusicRoot, 'metro.config.js')
+    nodeExecutableAndArgs = ['node']
+    // The shipped/sideloaded debug APK must be self-contained and must not depend on Metro.
+    debuggableVariants = []
 }
 
 def localProps = new Properties()
@@ -113,11 +128,22 @@ android {
     }
 
     configurations.configureEach {
+        def unitTestConfiguration = name.contains('UnitTest')
         exclude group: 'stax', module: 'stax-api'
         exclude group: 'xpp3', module: 'xpp3'
         exclude group: 'com.android.support'
+        // Q-music supplies the binary-compatible fork; do not package CatVod's duplicate copy.
+        exclude group: 'com.googlecode.juniversalchardet', module: 'juniversalchardet'
         resolutionStrategy {
-            force libs.okhttp
+            // RN 0.73's JavaNetCookieJar depends on OkHttp 4 internals; keep app and Android test artifacts aligned.
+            // JVM unit tests use MockWebServer3 5.4, which requires its matching OkHttp 5 runtime.
+            // NOTE: libs.okhttp is 5.4.0 in puti's catalog (media-suite's was 4.12.0); the force
+            // below therefore aligns both modules to 5.4.0. RN 0.73 against OkHttp 5.4 at runtime
+            // is UNVERIFIED - see verifyRnOkHttpDependencyAlignment below.
+            if (!unitTestConfiguration) {
+                force libs.okhttp
+                force "com.squareup.okhttp3:okhttp-urlconnection:${libs.versions.okhttp.get()}"
+            }
             eachDependency { details ->
                 if (details.requested.group == 'androidx.media3') {
                     details.useVersion(libs.versions.media3.get())
@@ -164,6 +190,10 @@ dependencies {
     implementation project(':chaquo')
     implementation project(':nodejs')
     implementation project(':quickjs')
+    implementation project(':qmusic-native')
+    // App.java/QMusicActivity use RN APIs directly; versions are supplied by the RN Gradle plugin.
+    implementation 'com.facebook.react:react-android'
+    implementation 'com.facebook.react:hermes-android'
     // quickjs 模块用 implementation 引入 wrapper，不会向 app 传递；
     // QuickJsPluginRuntime 需要直接用 QuickJSContext/JSFunction，故此处显式声明。
     // 未改成 api：那会扩大 quickjs 模块的公开面，影响所有未来的消费者。
@@ -223,3 +253,50 @@ dependencies {
     androidTestImplementation libs.androidx.test.core
     androidTestImplementation libs.androidx.test.ext.junit
 }
+
+// OkHttp alignment check (adapted from media-suite).
+// media-suite pinned rnCompatibleOkHttpVersion = '4.12.0' because RN 0.73's
+// JavaNetCookieJar depends on OkHttp 4 internals, and its catalog okhttp was 4.12.0.
+// puti's catalog is 5.4.0; this task therefore checks alignment to the catalog
+// version instead of forcing 4.12.0. Whether RN 0.73 works at runtime against
+// OkHttp 5.4 is UNVERIFIED and must be tested at build time; if it breaks, the
+// catalog must drop to 4.12.0 (with impact on puti's OkHttp 5 consumers,
+// e.g. MockWebServer3 5.4 in unit tests).
+def rnCompatibleOkHttpVersion = libs.versions.okhttp.get()
+tasks.register('verifyRnOkHttpDependencyAlignment') {
+    doLast {
+        def runtimeConfigurations = configurations.findAll { configuration ->
+            configuration.canBeResolved &&
+                configuration.name ==~ /(?:mobile|leanback)Arm64_v8a(?:Debug|Release)RuntimeClasspath/
+        }.sort { it.name }
+        if (runtimeConfigurations.isEmpty()) {
+            throw new GradleException('No ARM64 Debug/Release runtime configurations were found')
+        }
+
+        def requiredModules = ['com.squareup.okhttp3:okhttp', 'com.squareup.okhttp3:okhttp-urlconnection']
+        runtimeConfigurations.each { configuration ->
+            def selectedVersions = [:]
+            configuration.incoming.resolutionResult.allComponents.each { component ->
+                def componentId = component.id.toString()
+                requiredModules.each { coordinate ->
+                    if (componentId.startsWith("${coordinate}:")) {
+                        selectedVersions[coordinate] = componentId.substring(coordinate.length() + 1)
+                    }
+                }
+            }
+            def failures = requiredModules.findAll { coordinate ->
+                selectedVersions[coordinate] != rnCompatibleOkHttpVersion
+            }.collect { coordinate ->
+                "${coordinate}=${selectedVersions[coordinate] ?: 'missing'}"
+            }
+            if (!failures.isEmpty()) {
+                throw new GradleException("${configuration.name}: expected both OkHttp modules at ${rnCompatibleOkHttpVersion}; got ${failures.join(', ')}")
+            }
+            logger.lifecycle("${configuration.name}: OkHttp and okhttp-urlconnection ${rnCompatibleOkHttpVersion}")
+        }
+    }
+}
+
+// RN 0.73 autolinks packages from third_party/qmusic; qmusic-native's custom packages stay explicit in App.java.
+apply from: file("$rootDir/third_party/qmusic/node_modules/@react-native-community/cli-platform-android/native_modules.gradle")
+applyNativeModulesAppBuildGradle(project)

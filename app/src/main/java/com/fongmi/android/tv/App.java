@@ -47,12 +47,57 @@ import com.github.catvod.crawler.DebugLogStore;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.Init;
 import com.google.gson.Gson;
+import com.facebook.react.PackageList;
+import com.facebook.react.ReactNativeHost;
+import com.facebook.react.ReactPackage;
+import com.reactnativenavigation.NavigationApplication;
+import com.reactnativenavigation.react.NavigationReactNativeHost;
+import cn.toside.music.mobile.cache.CachePackage;
+import cn.toside.music.mobile.crypto.CryptoPackage;
+import cn.toside.music.mobile.lyric.LyricPackage;
+import cn.toside.music.mobile.userApi.UserApiPackage;
+import cn.toside.music.mobile.utils.UtilsPackage;
 
 import java.io.File;
+import java.util.List;
 
-public class App extends Application implements Application.ActivityLifecycleCallbacks {
+public class App extends NavigationApplication implements Application.ActivityLifecycleCallbacks {
 
     private static volatile App instance;
+
+    private final ReactNativeHost reactNativeHost = new NavigationReactNativeHost(this) {
+        @Override
+        public boolean getUseDeveloperSupport() {
+            // APK builds are self-contained; never require a developer Metro server at startup.
+            return false;
+        }
+
+        @Override
+        protected List<ReactPackage> getPackages() {
+            List<ReactPackage> packages = new PackageList(this).getPackages();
+            packages.add(new CachePackage());
+            packages.add(new LyricPackage());
+            packages.add(new UtilsPackage());
+            packages.add(new CryptoPackage());
+            packages.add(new UserApiPackage());
+            return packages;
+        }
+
+        @Override
+        protected String getJSMainModuleName() {
+            return "index";
+        }
+
+        @Override
+        protected boolean isNewArchEnabled() {
+            return false;
+        }
+
+        @Override
+        protected Boolean isHermesEnabled() {
+            return true;
+        }
+    };
 
     private final Handler handler;
     private final Gson gson;
@@ -82,6 +127,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
         gson = new Gson();
         time = System.currentTimeMillis();
         handler = HandlerCompat.createAsync(Looper.getMainLooper());
+    }
+
+    @Override
+    public ReactNativeHost getReactNativeHost() {
+        return reactNativeHost;
     }
 
     public static App get() {

@@ -2,6 +2,17 @@ plugins {
     alias libs.plugins.android.application apply false
     alias libs.plugins.android.library apply false
     alias libs.plugins.chaquo.python apply false
+    id 'com.facebook.react.rootproject'
+}
+
+// Values consumed by React Native autolinked Android libraries; the host remains the sole AGP owner.
+ext {
+    compileSdkVersion = libs.versions.compileSdk.get().toInteger()
+    minSdkVersion = libs.versions.minSdk.get().toInteger()
+    targetSdkVersion = libs.versions.targetSdk.get().toInteger()
+    ndkVersion = "29.0.14206865"
+    kotlinVersion = "2.4.20"
+    RNNKotlinVersion = kotlinVersion
 }
 
 tasks.register('clean', Delete) {
