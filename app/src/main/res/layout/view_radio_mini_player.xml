@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/radioMini"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:layout_marginTop="6dp"
+    android:background="?attr/colorSurfaceContainer"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="6dp">
+
+    <ImageView
+        android:id="@+id/miniIcon"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:contentDescription="@string/radio_current_artwork"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_radio_station" />
+
+    <TextView
+        android:id="@+id/miniTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/miniPrevious"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:text="@string/radio_previous" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/miniPlayPause"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:text="@string/radio_play" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/miniNext"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:text="@string/radio_next" />
+</LinearLayout>
