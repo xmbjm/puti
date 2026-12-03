@@ -1,0 +1,32 @@
+plugins {
+    alias libs.plugins.android.library
+}
+
+android {
+    namespace = 'cn.toside.music.mobile'
+    compileSdk libs.versions.compileSdk.get().toInteger()
+
+    defaultConfig {
+        minSdk libs.versions.minSdk.get().toInteger()
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation 'com.facebook.react:react-android'
+    implementation libs.appcompat
+    implementation libs.quickjs.android
+    implementation libs.quickjs.java
+    implementation libs.okhttp
+    implementation libs.zxing.android.embedded
+    implementation 'com.amazonaws:aws-android-sdk-s3:2.81.1'
+    implementation 'io.github.proify.lyricon:provider:0.1.70'
+}
