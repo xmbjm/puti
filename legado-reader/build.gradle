@@ -1,0 +1,162 @@
+plugins {
+    alias libs.plugins.android.library
+    alias libs.plugins.kotlin.android
+    alias legadoLibs.plugins.ksp
+    id 'org.jetbrains.kotlin.plugin.parcelize'
+    alias legadoLibs.plugins.room
+}
+
+android {
+    namespace = 'io.legado.app'
+    compileSdk = libs.versions.compileSdk.get().toInteger()
+
+    defaultConfig {
+        minSdk 24
+        consumerProguardFiles 'proguard-rules.pro'
+        buildConfigField 'String', 'APPLICATION_ID', '"com.silent.android.webhtv"'
+        buildConfigField 'String', 'Cronet_Version', '"152.0.7977.54"'
+        buildConfigField 'String', 'Cronet_Main_Version', '"152.0.0.0"'
+    }
+
+    buildFeatures {
+        buildConfig = true
+        viewBinding = true
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources.excludes.addAll([
+                'META-INF/*',
+                'tables/Transcoder_*.bin',
+                '*.proto',
+                '**/*.proto',
+                'src/**',
+                'kotlin/*.kotlin_builtins',
+                'kotlin/**/*.kotlin_builtins'
+        ])
+    }
+
+    lint {
+        disable 'MissingTranslation'
+    }
+}
+
+kotlin {
+    jvmToolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
+room {
+    schemaDirectory "$projectDir/schemas"
+}
+
+ksp {
+    arg('room.incremental', 'true')
+    arg('room.expandProjection', 'true')
+    arg('room.generateKotlin', 'false')
+}
+
+dependencies {
+    testImplementation libs.junit
+
+    coreLibraryDesugaring legadoLibs.desugar
+    implementation legadoLibs.kotlin.stdlib
+    implementation legadoLibs.bundles.coroutines
+    implementation legadoLibs.renderscript.intrinsics.replacement.toolkit
+
+    implementation legadoLibs.core.ktx
+    implementation legadoLibs.appcompat.appcompat
+    implementation legadoLibs.activity.ktx
+    implementation legadoLibs.fragment.ktx
+    implementation legadoLibs.preference.ktx
+    implementation legadoLibs.androidx.constraintlayout
+    implementation legadoLibs.androidx.swiperefreshlayout
+    implementation legadoLibs.androidx.recyclerview
+    implementation legadoLibs.androidx.viewpager2
+    implementation legadoLibs.androidx.webkit
+    implementation legadoLibs.androidx.documentfile
+
+    implementation legadoLibs.material
+    implementation legadoLibs.flexbox
+    implementation legadoLibs.gson
+    implementation legadoLibs.lifecycle.common.java8
+    implementation legadoLibs.lifecycle.service
+
+    implementation legadoLibs.media.media
+    implementation legadoLibs.media3.exoplayer
+    implementation legadoLibs.media3.datasource.okhttp
+    // The host app ships a patched IJK Java bridge matching its bundled native libraries.
+    // Keep GSY's bridge for this library's compilation, but never package a second copy.
+    compileOnly legadoLibs.gsyVideoPlayer.ijkjava
+    implementation(legadoLibs.gsyVideoPlayer.java) {
+        exclude group: 'io.github.carguo', module: 'gsyijkjava'
+    }
+    implementation(legadoLibs.gsyVideoPlayer.exo2) {
+        exclude group: 'androidx.media3', module: 'media3-cast'
+        exclude group: 'io.github.carguo', module: 'gsyijkjava'
+    }
+    implementation legadoLibs.danmakuFlameMaster
+
+    implementation legadoLibs.splitties.appctx
+    implementation legadoLibs.splitties.systemservices
+    implementation legadoLibs.splitties.views
+
+    implementation legadoLibs.room.runtime
+    implementation legadoLibs.room.ktx
+    ksp legadoLibs.room.compiler
+    implementation legadoLibs.liveeventbus
+
+    implementation legadoLibs.jsoup
+    implementation legadoLibs.json.path
+    implementation legadoLibs.jsoupxpath
+    implementation project(':legado-reader:modules:book')
+    implementation project(':legado-reader:modules:rhino')
+
+    implementation legadoLibs.okhttp
+    implementation legadoLibs.brotli.dec
+    implementation fileTree(dir: 'cronetlib', include: ['*.jar', '*.aar'])
+    implementation legadoLibs.protobuf.javalite
+
+    implementation legadoLibs.glide.glide
+    implementation legadoLibs.glide.okhttp
+    implementation legadoLibs.androidsvg
+    implementation legadoLibs.glide.svg
+
+    implementation legadoLibs.nanohttpd.nanohttpd
+    implementation legadoLibs.nanohttpd.websocket
+    implementation(legadoLibs.mcp.sdk.server) {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-reflect'
+    }
+    implementation(legadoLibs.ktor.server.cio) {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-reflect'
+    }
+    // Ktor's executable module loading uses Kotlin reflection at runtime.
+    implementation legadoLibs.kotlin.reflect
+
+    implementation legadoLibs.zxing.lite
+    implementation legadoLibs.colorpicker
+    implementation legadoLibs.libarchive
+    implementation legadoLibs.commons.text
+    implementation legadoLibs.markwon.core
+    implementation legadoLibs.markwon.image.glide
+    implementation legadoLibs.markwon.ext.tables
+    implementation legadoLibs.markwon.html
+    implementation legadoLibs.quick.chinese.transfer.core
+    implementation legadoLibs.hutool.crypto
+    implementation legadoLibs.bouncycastle.provider
+    implementation legadoLibs.bouncycastle.pkix
+    implementation(legadoLibs.pdfbox.android) {
+        exclude group: 'org.bouncycastle'
+    }
+    implementation legadoLibs.glide.recyclerview
+    implementation legadoLibs.lyricViewx
+    implementation platform(legadoLibs.soraEditor.bom)
+    implementation legadoLibs.soraEditor.core
+    implementation legadoLibs.soraEditor.language.textmate
+}
