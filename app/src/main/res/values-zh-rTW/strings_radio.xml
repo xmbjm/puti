@@ -1,0 +1,43 @@
+<resources>
+    <string name="radio_title">網路電台</string>
+    <string name="radio_back">返回</string>
+    <string name="radio_search_hint">搜尋電台</string>
+    <string name="radio_search">搜尋</string>
+    <string name="radio_favorites">收藏</string>
+    <string name="radio_all_stations">全部電台</string>
+    <string name="radio_country_all">所有國家／地區</string>
+    <string name="radio_tag_all">所有標籤</string>
+    <string name="radio_loading">正在載入電台…</string>
+    <string name="radio_no_stations">找不到電台</string>
+    <string name="radio_favorites_empty">尚未收藏電台</string>
+    <string name="radio_api_unavailable">電台服務暫時無法使用，請稍後再試。</string>
+    <string name="radio_play">播放</string>
+    <string name="radio_favorite_add">收藏</string>
+    <string name="radio_favorite_remove">取消收藏</string>
+    <string name="radio_resolving">正在取得最新播放網址…</string>
+    <string name="radio_play_failed">此電台目前沒有可播放的音訊串流</string>
+    <plurals name="radio_station_count">
+        <item quantity="other">%1$d 個電台</item>
+    </plurals>
+    <string name="radio_player">電台播放器</string>
+    <string name="radio_previous">上一台</string>
+    <string name="radio_next">下一台</string>
+    <string name="radio_pause">暫停</string>
+    <string name="radio_playing">正在播放</string>
+    <string name="radio_paused">已暫停</string>
+    <string name="radio_stopped">已停止</string>
+    <string name="radio_queue">電台佇列</string>
+    <string name="radio_category_global">全球</string>
+    <string name="radio_category_china_hot">熱門國內</string>
+    <string name="radio_category_international">國外／國際</string>
+    <string name="radio_category_china_directory">國內目錄</string>
+    <string name="radio_category_china_region">省市／地區</string>
+    <string name="radio_category_custom">國家／標籤</string>
+    <string name="radio_region_all">全部國內地區</string>
+    <string name="radio_choose_province">請選擇省份／地區</string>
+    <string name="radio_choose_region">請選擇城市／地區</string>
+    <string name="radio_choose_province_prompt">請先選擇省份，再選擇市／地區查看電台</string>
+    <string name="radio_choose_region_prompt">請選擇市／地區（或本省全部）查看電台</string>
+    <string name="radio_more_available"> · 點擊載入下一頁</string>
+    <string name="radio_region_hint">地區僅依據電台 state 欄位與明確別名歸類；未知或有歧義的項目會保留為未分類。站點數為社群目錄回報數（非即時去重總數），涵蓋可能不完整。</string>
+</resources>

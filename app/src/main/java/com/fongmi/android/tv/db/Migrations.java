@@ -260,6 +260,22 @@ public class Migrations {
         }
     };
 
+    /**
+     * 收音机模块（从 webhtv-media-suite 合入）：新建 radio_favorites 表。
+     *
+     * <p>puti 的 48→49 是 History 的 kernelByFlag 迁移，和 media-suite 的 48→49（建
+     * radio_favorites 表）内容完全不同，所以不能照抄 media-suite 的 MIGRATION_48_49 /
+     * MIGRATION_49_50。这里用一步 49→51 的迁移直接建出最终形态的表（含 favicon、state
+     * 两列），建表 SQL 与 media-suite 50.json 里 Room 导出的期望表定义逐字一致。
+     * Room 支持跨版本迁移，49 的库升级时会直接走这条迁移到 51。
+     */
+    public static final Migration MIGRATION_49_51 = new Migration(49, 51) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `radio_favorites` (`stationuuid` TEXT NOT NULL, `name` TEXT NOT NULL, `favicon` TEXT, `country` TEXT, `state` TEXT, `countrycode` TEXT, `language` TEXT, `tags` TEXT, `codec` TEXT, `bitrate` INTEGER NOT NULL, PRIMARY KEY(`stationuuid`))");
+        }
+    };
+
     private static void addColumnIfMissing(
             SupportSQLiteDatabase database,
             String table,
